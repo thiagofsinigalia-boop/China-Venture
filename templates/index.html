@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>China Venture — Estudo de Custo</title>
+<style>
+  :root {
+    --red:    #C8102E;
+    --dark:   #1a1a1a;
+    --gray:   #f4f4f4;
+    --border: #e0e0e0;
+    --blue:   #0070C0;
+    --green:  #1e6637;
+    --white:  #ffffff;
+    --text:   #2c2c2c;
+    --muted:  #666;
+    --radius: 8px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f0f0; color: var(--text); font-size: 14px; }
+
+  /* HEADER */
+  header {
+    background: var(--dark);
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 32px;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+  .logo-badge {
+    background: var(--red); color: white;
+    font-weight: bold; font-size: 13px;
+    padding: 6px 10px; border-radius: 6px;
+  }
+  header h1 { font-size: 16px; font-weight: 600; }
+  header span { font-size: 12px; color: #aaa; margin-left: auto; }
+
+  /* LAYOUT */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* CARDS */
+  .card {
+    background: var(--white); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 24px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--muted);
+    margin-bottom: 16px; padding-bottom: 10px;
+    border-bottom: 2px solid var(--red);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span { font-size: 16px; }
+
+  /* GRID DE INPUTS */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; }
+  @media(max-width:700px){.grid2,.grid3,.grid4{grid-template-columns:1fr;}}
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .field input, .field select {
+    border: 1.5px solid var(--border); border-radius: 6px;
+    padding: 9px 12px; font-size: 14px; color: var(--text);
+    transition: border-color 0.15s; background: white; width: 100%;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--red); }
+
+  /* TABELA NCM */
+  .ncm-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .ncm-table th {
+    background: var(--green); color: white;
+    padding: 8px 10px; text-align: center; font-size: 11px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .ncm-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .ncm-table tr:nth-child(even) td { background: #f9f9f9; }
+  .ncm-table input {
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 5px 8px; font-size: 13px; width: 100%; background: white;
+  }
+  .ncm-table input:focus { outline: none; border-color: var(--green); }
+  .btn-del {
+    background: none; border: none; color: #cc0000;
+    cursor: pointer; font-size: 16px; padding: 2px 6px; border-radius: 4px;
+  }
+  .btn-del:hover { background: #fff0f0; }
+
+  /* TABELA ITENS */
+  .itens-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .itens-table th {
+    background: #1F4E79; color: white;
+    padding: 8px 10px; text-align: center; font-size: 11px;
+    font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .itens-table td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+  .itens-table tr:nth-child(even) td { background: #f9f9f9; }
+  .itens-table input, .itens-table select {
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 5px 8px; font-size: 13px; width: 100%; background: white;
+  }
+  .itens-table input:focus, .itens-table select:focus { outline: none; border-color: #1F4E79; }
+
+  /* BOTÕES */
+  .btn {
+    padding: 10px 20px; border: none; border-radius: 6px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--red); color: white; }
+  .btn-primary:hover { background: #a00d24; transform: translateY(-1px); }
+  .btn-secondary { background: var(--dark); color: white; }
+  .btn-secondary:hover { background: #333; }
+  .btn-outline { background: white; color: var(--dark); border: 1.5px solid var(--border); }
+  .btn-outline:hover { background: var(--gray); }
+  .btn-green { background: var(--green); color: white; }
+  .btn-green:hover { background: #155228; }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-top: 20px; }
+
+  /* RESULTADO */
+  #resultado { display: none; }
+  .resumo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .resumo-card {
+    background: var(--gray); border-radius: 8px;
+    padding: 14px 16px; border-left: 4px solid var(--red);
+  }
+  .resumo-card.green { border-left-color: var(--green); }
+  .resumo-card.blue  { border-left-color: var(--blue); }
+  .resumo-card label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: block; margin-bottom: 4px; }
+  .resumo-card .val  { font-size: 18px; font-weight: 700; color: var(--dark); }
+  .resumo-card .sub  { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* TABELA RESULTADO */
+  .res-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .res-table th { background: #2C2C2C; color: white; padding: 9px 12px; text-align: right; font-size: 11px; font-weight: 600; }
+  .res-table th:first-child { text-align: left; }
+  .res-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: right; }
+  .res-table td:first-child { text-align: left; }
+  .res-table tr.bold td { font-weight: 700; background: #f8f8f8; }
+  .res-table tr.total td { font-weight: 700; background: #FFE4E4; font-size: 14px; }
+  .res-table tr.sub td { background: #fff8f8; font-weight: 600; }
+  .res-table tr:hover td { background: #f0f7ff; }
+  .res-table tr.bold:hover td, .res-table tr.total:hover td { background: inherit; }
+
+  /* DETALHES POR ITEM */
+  .item-detail {
+    background: var(--gray); border-radius: 8px;
+    padding: 16px; margin-bottom: 12px;
+    border-left: 4px solid #1F4E79;
+  }
+  .item-detail h4 { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: #1F4E79; }
+  .item-rows { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px,1fr)); gap: 8px; }
+  .item-row { background: white; border-radius: 6px; padding: 8px 12px; }
+  .item-row label { font-size: 10px; text-transform: uppercase; color: var(--muted); display: block; }
+  .item-row .v { font-size: 13px; font-weight: 600; }
+
+  /* LOADING */
+  .loading { display: none; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+  .spinner {
+    width: 18px; height: 18px; border: 2px solid var(--border);
+    border-top-color: var(--red); border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .badge {
+    display: inline-block; font-size: 10px; font-weight: 700;
+    padding: 2px 8px; border-radius: 20px; text-transform: uppercase;
+  }
+  .badge-red   { background: #ffe4e4; color: var(--red); }
+  .badge-green { background: #e4f5ea; color: var(--green); }
+
+  hr.divider { border: none; border-top: 1px solid var(--border); margin: 8px 0; }
+
+  .tip { font-size: 11px; color: var(--muted); font-style: italic; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-badge">CV</div>
+  <h1>China Venture — Estudo de Custo de Importação</h1>
+  <span>Sistema de cálculo automático</span>
+</header>
+
+<div class="container">
+
+  <!-- OPERAÇÃO -->
+  <div class="card">
+    <div class="card-title"><span>📋</span> Dados da Operação</div>
+    <div class="grid3">
+      <div class="field" style="grid-column:span 2">
+        <label>Nome da operação</label>
+        <input id="nome_operacao" type="text" placeholder="Ex: BOA VIAGEM 0100" value="IMPORTAÇÃO">
+      </div>
+      <div class="field">
+        <label>Câmbio USD → BRL</label>
+        <input id="cambio" type="number" step="0.0001" placeholder="5.0641" value="5.0641">
+      </div>
+    </div>
+    <div class="grid4" style="margin-top:14px">
+      <div class="field">
+        <label>Frete internacional (USD)</label>
+        <input id="frete_usd" type="number" step="0.01" placeholder="0.00" value="0">
+      </div>
+      <div class="field">
+        <label>Seguro internacional (USD)</label>
+        <input id="seguro_usd" type="number" step="0.01" placeholder="0.00" value="0">
+      </div>
+      <div class="field">
+        <label>Taxa Siscomex (R$)</label>
+        <input id="siscomex" type="number" step="0.01" placeholder="308.48" value="308.48">
+      </div>
+      <div class="field">
+        <label>AFRMM (R$)</label>
+        <input id="afrmm" type="number" step="0.01" placeholder="0.00" value="0">
+      </div>
+      <div class="field">
+        <label>Desembaraço aduaneiro (R$)</label>
+        <input id="desembaraco" type="number" step="0.01" placeholder="1800.00" value="1800">
+      </div>
+      <div class="field">
+        <label>Outras despesas nacionais (R$)</label>
+        <input id="outras_desp" type="number" step="0.01" placeholder="0.00" value="0">
+      </div>
+      <div class="field">
+        <label>Outras taxas frete intl. (R$)</label>
+        <input id="outras_frete" type="number" step="0.01" placeholder="0.00" value="0">
+      </div>
+      <div class="field">
+        <label>Previsão de armazenagem (R$)</label>
+        <input id="armazenagem" type="number" step="0.01" placeholder="0.00" value="0">
+      </div>
+    </div>
+  </div>
+
+  <!-- NCMs - identificação automática -->
+  <div class="card">
+    <div class="card-title"><span>🏷️</span> Identificação automática de NCM</div>
+    <p class="tip" id="cobertura-info" style="margin-bottom:0">Carregando informações de cobertura...</p>
+  </div>
+
+  <!-- ITENS DA FATURA -->
+  <div class="card">
+    <div class="card-title"><span>📦</span> Itens da Fatura</div>
+    <p class="tip" style="margin-bottom:12px">Digite o NCM de cada item — as alíquotas (II, IPI, PIS, COFINS, ICMS) são identificadas automaticamente. Você pode ajustá-las manualmente se necessário.</p>
+    <div style="overflow-x:auto">
+      <table class="itens-table" id="itens-table">
+        <thead>
+          <tr>
+            <th style="width:40px">Nº</th>
+            <th style="width:120px">NCM</th>
+            <th>Descrição</th>
+            <th style="width:75px">Qtd</th>
+            <th style="width:85px">Peso (kg)</th>
+            <th style="width:120px">VMCV Total (USD)</th>
+            <th style="width:55px">II %</th>
+            <th style="width:55px">IPI %</th>
+            <th style="width:55px">PIS %</th>
+            <th style="width:60px">COF %</th>
+            <th style="width:55px">ICMS %</th>
+            <th style="width:40px"></th>
+          </tr>
+        </thead>
+        <tbody id="itens-body"></tbody>
+      </table>
+    </div>
+    <button class="btn btn-outline btn-sm" style="margin-top:10px" onclick="addItem()">+ Adicionar item</button>
+  </div>
+
+  <!-- AÇÕES -->
+  <div class="actions">
+    <button class="btn btn-primary" onclick="calcular()">
+      ▶ Calcular custo de importação
+    </button>
+    <button class="btn btn-green" id="btn-exportar" onclick="exportar()" disabled>
+      ⬇ Baixar Excel
+    </button>
+    <div class="loading" id="loading">
+      <div class="spinner"></div> Calculando...
+    </div>
+  </div>
+
+  <!-- RESULTADO -->
+  <div id="resultado">
+
+    <div class="card">
+      <div class="card-title"><span>📊</span> Resumo da Operação</div>
+      <div class="resumo-grid" id="resumo-grid"></div>
+
+      <table class="res-table" id="res-table">
+        <thead>
+          <tr>
+            <th>Descrição</th>
+            <th>US$</th>
+            <th>R$</th>
+            <th>%</th>
+          </tr>
+        </thead>
+        <tbody id="res-body"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📦</span> Detalhamento por Item</div>
+      <div id="itens-resultado"></div>
+    </div>
+
+  </div>
+
+</div><!-- /container -->
+
+<script>
+// ── ESTADO ────────────────────────────────────────────────────────────────
+let ultimoPayload = null;
+
+// ── ITENS com identificação automática de NCM ───────────────────────────────
+let itemIdx = 0;
+
+function addItem(d={}) {
+  itemIdx++;
+  const tbody = document.getElementById("itens-body");
+  const tr = document.createElement("tr");
+  tr.dataset.fonteIpi = "";
+  tr.dataset.fonteIi = "";
+  tr.innerHTML = `
+    <td style="text-align:center;font-weight:600;color:#888">${itemIdx}</td>
+    <td><input type="text" class="ncm-input" placeholder="84099969" value="${d.ncm||''}" style="min-width:100px"></td>
+    <td><input type="text" class="desc-input" placeholder="Ex: Valve cap" value="${d.desc||''}"></td>
+    <td><input type="number" class="qtd-input" placeholder="0" min="1" value="${d.qtd||''}"></td>
+    <td><input type="number" class="peso-input" step="0.001" placeholder="0.000" value="${d.peso||''}"></td>
+    <td><input type="number" class="vmcv-input" step="0.01" placeholder="0.00" value="${d.vmcv||''}"></td>
+    <td><input type="number" class="ii-input" step="0.01" placeholder="—" value="${d.ii??''}"></td>
+    <td><input type="number" class="ipi-input" step="0.01" placeholder="—" value="${d.ipi??''}"></td>
+    <td><input type="number" class="pis-input" step="0.01" placeholder="2.1" value="${d.pis??''}"></td>
+    <td><input type="number" class="cofins-input" step="0.01" placeholder="9.65" value="${d.cofins??''}"></td>
+    <td><input type="number" class="icms-input" step="0.01" placeholder="18" value="${d.icms??''}"></td>
+    <td><button class="btn-del" onclick="this.closest('tr').remove()">✕</button></td>
+  `;
+  tbody.appendChild(tr);
+
+  const ncmInput = tr.querySelector(".ncm-input");
+  ncmInput.addEventListener("blur", () => buscarNCM(tr));
+  ncmInput.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); buscarNCM(tr); } });
+
+  if (d.ncm) buscarNCM(tr);
+}
+
+async function buscarNCM(tr) {
+  const ncmInput = tr.querySelector(".ncm-input");
+  const ncm = ncmInput.value.trim();
+  if (!ncm) return;
+
+  ncmInput.style.borderColor = "#1F4E79";
+  try {
+    const res = await fetch("/identificar_ncm", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({ncm})
+    });
+    const json = await res.json();
+    if (!json.ok) return;
+    const r = json.resultado;
+
+    const iiInput     = tr.querySelector(".ii-input");
+    const ipiInput    = tr.querySelector(".ipi-input");
+    const pisInput    = tr.querySelector(".pis-input");
+    const cofinsInput = tr.querySelector(".cofins-input");
+    const icmsInput   = tr.querySelector(".icms-input");
+
+    // só preenche automaticamente se o campo estiver vazio (não sobrescreve ajuste manual)
+    if (!iiInput.value)     iiInput.value     = r.ii;
+    if (!ipiInput.value)    ipiInput.value    = r.ipi;
+    if (!pisInput.value)    pisInput.value    = r.pis;
+    if (!cofinsInput.value) cofinsInput.value = r.cofins;
+    if (!icmsInput.value)   icmsInput.value   = r.icms;
+
+    tr.dataset.fonteIpi = r.ipi_fonte;
+    tr.dataset.fonteIi = r.ii_fonte;
+
+    // feedback visual: verde se achou na tabela real, amarelo se é estimativa
+    ipiInput.style.background = r.encontrado_ipi ? "#e4f5ea" : "#fff8e1";
+    ipiInput.title = r.ipi_fonte;
+    iiInput.style.background = "#fff8e1";
+    iiInput.title = r.ii_fonte;
+
+    ncmInput.style.borderColor = r.encontrado_ipi ? "#1e6637" : "#eda100";
+  } catch(e) {
+    ncmInput.style.borderColor = "#cc0000";
+  }
+}
+
+function getItens() {
+  return Array.from(document.querySelectorAll("#itens-body tr")).map(tr => {
+    return {
+      ncm:        tr.querySelector(".ncm-input").value.trim(),
+      descricao:  tr.querySelector(".desc-input").value.trim(),
+      qtd:        parseInt(tr.querySelector(".qtd-input").value)||0,
+      peso:       parseFloat(tr.querySelector(".peso-input").value)||0,
+      vmcv_total: parseFloat(tr.querySelector(".vmcv-input").value)||0,
+      override: {
+        ii:     parseFloat(tr.querySelector(".ii-input").value)||0,
+        ipi:    parseFloat(tr.querySelector(".ipi-input").value)||0,
+        pis:    parseFloat(tr.querySelector(".pis-input").value)||0,
+        cofins: parseFloat(tr.querySelector(".cofins-input").value)||0,
+        icms:   parseFloat(tr.querySelector(".icms-input").value)||0,
+      }
+    };
+  }).filter(i => i.ncm && i.qtd && i.vmcv_total);
+}
+
+// carrega info de cobertura ao iniciar
+async function carregarCobertura() {
+  try {
+    const res = await fetch("/cobertura");
+    const c = await res.json();
+    document.getElementById("cobertura-info").innerHTML =
+      `Tabela real de IPI: <strong>${c.total_ncms_ipi_real} NCMs</strong> do capítulo ${c.capitulos_cobertos_ipi.join(", ")} (máquinas, bombas, motores, compressores) — fonte: ${c.fonte_ipi}. ` +
+      `O <strong>II</strong> ainda é uma estimativa por faixa (não há tabela oficial NCM-a-NCM integrada) — ajuste manualmente se souber o valor exato. NCMs fora da tabela usam um valor padrão genérico e ficam destacados em amarelo.`;
+  } catch(e) {
+    document.getElementById("cobertura-info").textContent = "Não foi possível carregar info de cobertura.";
+  }
+}
+
+// ── PAYLOAD ───────────────────────────────────────────────────────────────
+function buildPayload() {
+  return {
+    nome_operacao: document.getElementById("nome_operacao").value || "IMPORTAÇÃO",
+    cambio:        parseFloat(document.getElementById("cambio").value)||5.0641,
+    frete_usd:     parseFloat(document.getElementById("frete_usd").value)||0,
+    seguro_usd:    parseFloat(document.getElementById("seguro_usd").value)||0,
+    siscomex:      parseFloat(document.getElementById("siscomex").value)||0,
+    afrmm:         parseFloat(document.getElementById("afrmm").value)||0,
+    desembaraco:   parseFloat(document.getElementById("desembaraco").value)||0,
+    outras_desp:   parseFloat(document.getElementById("outras_desp").value)||0,
+    outras_frete:  parseFloat(document.getElementById("outras_frete").value)||0,
+    armazenagem:   parseFloat(document.getElementById("armazenagem").value)||0,
+    itens: getItens(),
+  };
+}
+
+// ── FORMATAÇÃO ────────────────────────────────────────────────────────────
+const brl = v => "R$ " + (+v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd = v => "US$ "+ (+v).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const pct = v => (v*100).toFixed(2) + "%";
+
+// ── CALCULAR ──────────────────────────────────────────────────────────────
+async function calcular() {
+  const payload = buildPayload();
+  if (!payload.itens.length) { alert("Adicione pelo menos um item antes de calcular."); return; }
+
+  document.getElementById("loading").style.display="flex";
+  document.getElementById("resultado").style.display="none";
+  document.getElementById("btn-exportar").disabled=true;
+
+  try {
+    const res = await fetch("/calcular", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.erro);
+
+    ultimoPayload = payload;
+    renderResultado(json.dados);
+    document.getElementById("btn-exportar").disabled=false;
+  } catch(e) {
+    alert("Erro ao calcular: " + e.message);
+  } finally {
+    document.getElementById("loading").style.display="none";
+  }
+}
+
+// ── EXPORTAR ──────────────────────────────────────────────────────────────
+async function exportar() {
+  if (!ultimoPayload) return;
+  const res = await fetch("/exportar", {
+    method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify(ultimoPayload)
+  });
+  const blob = await res.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `CUSTO_${(ultimoPayload.nome_operacao||"IMPORTACAO").replace(/\s+/g,"_").toUpperCase()}.xlsx`;
+  a.click();
+}
+
+// ── RENDERIZAR RESULTADO ─────────────────────────────────────────────────
+function renderResultado(dados) {
+  const T = dados.totais;
+
+  // cards
+  document.getElementById("resumo-grid").innerHTML = `
+    <div class="resumo-card">
+      <label>VMCV (mercadoria)</label>
+      <div class="val">${brl(T.vmcv_brl)}</div>
+      <div class="sub">${usd(T.vmcv_usd)}</div>
+    </div>
+    <div class="resumo-card blue">
+      <label>Base CIF (VMLD)</label>
+      <div class="val">${brl(T.vmld_brl)}</div>
+      <div class="sub">${usd(T.vmld_usd)}</div>
+    </div>
+    <div class="resumo-card">
+      <label>Total impostos</label>
+      <div class="val" style="color:#c8102e">${brl(T.ii_brl+T.ipi_brl+T.pis_brl+T.cof_brl+T.icms_brl)}</div>
+      <div class="sub">II + IPI + PIS + COFINS + ICMS</div>
+    </div>
+    <div class="resumo-card">
+      <label>Despesas nacionais</label>
+      <div class="val">${brl(T.desp_nac)}</div>
+      <div class="sub">Siscomex, AFRMM, desp. etc.</div>
+    </div>
+    <div class="resumo-card green">
+      <label>TOTAL GERAL</label>
+      <div class="val">${brl(T.grand_brl)}</div>
+      <div class="sub">${usd(T.grand_usd)}</div>
+    </div>
+  `;
+
+  // tabela resumo
+  const G = T.grand_brl;
+  const p = v => pct(v/G);
+  const rows = [
+    ["VMCV",         T.vmcv_usd, T.vmcv_brl, true,  false],
+    ["  Acréscimos", 0, 0, false, false],
+    ["  Deduções",   0, 0, false, false],
+    ["VMLE",         T.vmcv_usd, T.vmcv_brl, true,  false],
+    ["  Frete Internacional", T.frete_usd, T.frete_brl, false, false],
+    ["  Seguro Internacional",T.seg_usd,   T.seg_brl,   false, false],
+    ["VMLD (Base CIF)",       T.vmld_usd,  T.vmld_brl,  true,  false],
+    ["  II — Imposto de Importação", T.ii_usd,  T.ii_brl,  false, false],
+    ["  IPI",        T.ipi_usd,  T.ipi_brl,  false, false],
+    ["  PIS",        T.pis_usd,  T.pis_brl,  false, false],
+    ["  COFINS",     T.cof_usd,  T.cof_brl,  false, false],
+    ["  ICMS",       T.icms_usd, T.icms_brl, false, false],
+    ["SUBTOTAL",     T.sub_usd,  T.sub_brl,  false, true ],
+    ["  Despesas Nacionais", T.desp_nac/dados.cambio, T.desp_nac, false, false],
+    ["TOTAL GERAL",  T.grand_usd,T.grand_brl,false, true ],
+  ];
+
+  document.getElementById("res-body").innerHTML = rows.map(([lbl,u,b,bold,tot]) => `
+    <tr class="${tot?(lbl.includes('TOTAL GERAL')?'total':'sub'):(bold?'bold':'')}">
+      <td>${lbl}</td>
+      <td>${usd(u)}</td>
+      <td>${brl(b)}</td>
+      <td>${b>0?p(b):'—'}</td>
+    </tr>
+  `).join("");
+
+  // itens
+  document.getElementById("itens-resultado").innerHTML = dados.itens.map((x,i) => `
+    <div class="item-detail">
+      <h4>Item ${i+1} — ${x.desc} <span style="font-weight:400;color:#555;font-size:12px">NCM ${x.ncm} | ${x.qtd} un. | ${x.peso} kg</span></h4>
+      <div class="item-rows">
+        <div class="item-row"><label>VMCV unitário</label><div class="v">${brl(x.vmcv_u_brl)}</div></div>
+        <div class="item-row"><label>VMLD (base CIF)</label><div class="v">${brl(x.vmld*dados.cambio)}</div></div>
+        <div class="item-row"><label>II (${x.ii_p}%)</label><div class="v">${brl(x.ii*dados.cambio)}</div></div>
+        <div class="item-row"><label>IPI (${x.ipi_p}%)</label><div class="v">${brl(x.ipi*dados.cambio)}</div></div>
+        <div class="item-row"><label>PIS (${x.pis_p}%)</label><div class="v">${brl(x.pis*dados.cambio)}</div></div>
+        <div class="item-row"><label>COFINS (${x.cofins_p}%)</label><div class="v">${brl(x.cofins*dados.cambio)}</div></div>
+        <div class="item-row"><label>ICMS (${x.icms_p}%)</label><div class="v">${brl(x.icms*dados.cambio)}</div></div>
+        <div class="item-row"><label>Desp. nacionais</label><div class="v">${brl(x.desp_i)}</div></div>
+        <div class="item-row" style="border-left:3px solid #c8102e"><label>Custo total</label><div class="v" style="color:#c8102e">${brl(x.total_brl)}</div></div>
+        <div class="item-row" style="border-left:3px solid #1e6637"><label>Custo unitário</label><div class="v" style="color:#1e6637">${brl(x.cu_brl)}</div></div>
+      </div>
+    </div>
+  `).join("");
+
+  document.getElementById("resultado").style.display="block";
+  document.getElementById("resultado").scrollIntoView({behavior:"smooth"});
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────
+carregarCobertura();
+addItem({ncm:"84099969", desc:"Valve cap", qtd:1000, peso:23, vmcv:907.69});
+addItem();
+</script>
+</body>
+</html>
